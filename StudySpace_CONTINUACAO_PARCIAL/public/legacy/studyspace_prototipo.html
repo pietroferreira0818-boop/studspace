@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>StudySpace</title>
+<meta name="claude:search" content="Protótipo interativo do StudySpace, plataforma de estudos no estilo NotebookLM e Notion. Tem painel inicial, cadernos com fontes e anotações, Tutor IA com quatro modos de conversa, flashcards, simulados, biblioteca e gráficos de progresso. Visual minimalista em cinza e azul, com tema claro e escuro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f6f7f9;--sf:#fff;--sf2:#eff1f4;--bd:#e3e6eb;--tx:#151a22;--mu:#667085;--ac:#2f5fd0;--acs:#e8eefc;--ok:#13885c;--oks:#e2f4ec;--wa:#b86e0a;--was:#fbefd9;--bad:#c23a3a;--bads:#fbe6e6;--sh:0 1px 2px rgba(20,26,34,.05),0 6px 16px -8px rgba(20,26,34,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1013;--sf:#16191e;--sf2:#1e2228;--bd:#2a2f37;--tx:#e8eaee;--mu:#9099a6;--ac:#6b96f2;--acs:#1a2640;--oks:#12281f;--was:#2e2412;--bads:#321a1a;--ok:#4cc58f;--wa:#e0a24a;--bad:#ef7b7b;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1013;--sf:#16191e;--sf2:#1e2228;--bd:#2a2f37;--tx:#e8eaee;--mu:#9099a6;--ac:#6b96f2;--acs:#1a2640;--oks:#12281f;--was:#2e2412;--bads:#321a1a;--ok:#4cc58f;--wa:#e0a24a;--bad:#ef7b7b;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.55 Figtree,system-ui,sans-serif}
+#root{height:100%}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2}
+h2{font-size:16px;letter-spacing:-.01em}
+.mu{color:var(--mu)}small{color:var(--mu);font-size:12.5px}
+button{font:inherit;color:inherit}
+.app{display:flex;height:100%}
+.sb{width:236px;background:var(--sf);border-right:1px solid var(--bd);padding:18px 12px 12px;display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;letter-spacing:-.02em;padding:2px 10px 18px}
+.logo i{width:28px;height:28px;border-radius:7px;background:var(--ac);color:#fff;display:grid;place-items:center}
+.nv{display:flex;gap:11px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--mu);font-weight:500;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.nv:hover{background:var(--sf2)}.nv.on{background:var(--acs);color:var(--ac);font-weight:600}
+.sp{flex:1}
+.pf{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;border:1px solid var(--bd);background:none;cursor:pointer;text-align:left;width:100%}
+.av{width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:600;flex-shrink:0}
+.main{flex:1;overflow:auto;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;position:sticky;top:0;background:var(--bg);z-index:5;gap:12px}
+.tr{display:flex;gap:8px;align-items:center;position:relative}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid var(--bd);background:var(--sf);display:grid;place-items:center;cursor:pointer;position:relative}
+.ib:hover{background:var(--sf2)}
+.dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--sf)}
+.pg{padding:6px 28px 48px;max-width:1120px;margin:0 auto}
+.cd{background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh);padding:18px}
+.g{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(310px,1fr))}
+.row{display:flex;gap:10px;align-items:center}.wr{flex-wrap:wrap}.sb2{justify-content:space-between}
+.mt{margin-top:22px}.mt2{margin-top:10px}
+.bt{border:1px solid var(--bd);background:var(--sf);border-radius:8px;padding:7px 12px;font-weight:500;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.bt:hover{background:var(--sf2)}.bt.p{background:var(--ac);color:#fff;border-color:var(--ac)}.bt.p:hover{filter:brightness(1.08)}
+.bt:focus-visible,.nv:focus-visible,.ib:focus-visible,.in:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.in{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:8px;padding:8px 12px;font:inherit;width:100%}
+.sr{position:relative;flex:1;min-width:200px}.sr svg{position:absolute;left:11px;top:10px;color:var(--mu)}.sr .in{padding-left:36px}
+.ch{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;background:var(--sf2);color:var(--mu);font-size:12.5px;font-weight:500;border:0;cursor:default}
+button.ch{cursor:pointer}button.ch.on{background:var(--acs);color:var(--ac)}.ch.ok{background:var(--oks);color:var(--ok)}.ch.wa{background:var(--was);color:var(--wa)}
+.pb{height:6px;border-radius:9px;background:var(--sf2);overflow:hidden}.pb i{display:block;height:100%;border-radius:9px}
+.nbc{text-align:left;cursor:pointer;display:block;width:100%;padding:12px}
+.nbc:hover{border-color:var(--ac)}
+.cv{height:92px;border-radius:6px 10px 10px 6px;margin-bottom:12px;padding:10px 12px 10px 20px;display:flex;align-items:flex-end;box-shadow:inset 9px 0 0 rgba(0,0,0,.2)}
+.cv .ch{background:rgba(255,255,255,.22);color:#fff}
+.nbc b{display:block;font-size:15px}
+.st{display:flex;gap:12px;align-items:center}
+.st .ic{width:38px;height:38px;border-radius:9px;background:var(--acs);color:var(--ac);display:grid;place-items:center}
+.st b{font-size:20px;display:block;line-height:1.2}
+.ls>div{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--bd)}.ls>div:last-child{border:0}
+.ls .ic{width:32px;height:32px;border-radius:8px;background:var(--sf2);display:grid;place-items:center;color:var(--mu);flex-shrink:0}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:12px;color:var(--mu)}
+.bars i{width:100%;background:var(--acs);border-radius:5px 5px 2px 2px;display:block}.bars .t i{background:var(--ac)}
+.nb{display:grid;grid-template-columns:250px 1fr 330px;gap:14px;height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:520px}
+.pane{overflow:auto;min-width:0}.pane.chatp{overflow:hidden;padding:0}
+.mo{display:none}
+.nt{width:100%;border:0;background:none;color:var(--tx);font:inherit;resize:none;min-height:150px;line-height:1.7;outline:none}
+.tt{font-size:22px;font-weight:700;letter-spacing:-.02em;border:0;background:none;color:var(--tx);width:100%;outline:none;font-family:inherit}
+.src{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);margin-bottom:8px}
+.src input{accent-color:var(--ac)}
+.src span{flex:1;min-width:0;font-weight:500;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat{display:flex;flex-direction:column;height:100%;min-height:0}
+.chh{padding:14px 16px 10px;border-bottom:1px solid var(--bd)}
+.seg{display:flex;gap:4px;background:var(--sf2);padding:3px;border-radius:9px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;padding:6px 10px;border-radius:7px;font-weight:500;color:var(--mu);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--sf);color:var(--tx);box-shadow:var(--sh)}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:88%;white-space:pre-line}
+.m.u{align-self:flex-end;background:var(--ac);color:#fff;padding:9px 13px;border-radius:14px 14px 3px 14px}
+.m.a{align-self:flex-start}
+.m.a p{background:var(--sf2);padding:10px 14px;border-radius:14px 14px 14px 3px}
+.refs{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px}
+.cmp{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd)}
+.cmp .in{border-radius:10px}
+.chw{padding:0;height:calc(100vh - 200px);height:calc(100dvh - 200px);min-height:480px;overflow:hidden}
+.fc{perspective:1000px;height:250px;cursor:pointer;max-width:560px;margin:0 auto}
+.fi{position:relative;height:100%;transition:transform .45s;transform-style:preserve-3d}.fi.f{transform:rotateY(180deg)}
+.fs{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--bd);border-radius:14px;background:var(--sf);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;font-size:20px;font-weight:600;letter-spacing:-.01em;gap:10px}
+.fs.b{transform:rotateY(180deg);background:var(--acs)}
+.op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--sf);cursor:pointer;margin-top:8px}
+.op:hover{border-color:var(--ac)}.op.s{border-color:var(--ac);background:var(--acs)}.op.ok{border-color:var(--ok);background:var(--oks)}.op.bad{border-color:var(--bad);background:var(--bads)}
+.ex{margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--sf2);font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(10,14,20,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.md{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+.pop{position:absolute;top:44px;right:0;width:300px;z-index:30;padding:6px 14px}
+.pop>div{padding:10px 0;border-bottom:1px solid var(--bd)}.pop>div:last-child{border:0}
+@media(max-width:820px){
+.sb{position:fixed;bottom:0;left:0;right:0;width:auto;flex-direction:row;z-index:20;border-top:1px solid var(--bd);border-right:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+.nv{flex-direction:column;font-size:10.5px;gap:2px;padding:6px 2px;justify-content:center;align-items:center;text-align:center}
+.logo,.sp,.pf{display:none}
+.main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.top,.pg{padding-left:16px;padding-right:16px}
+h1{font-size:22px}
+.nb{display:block;height:auto;min-height:0}
+.pane:not(.show){display:none}
+.pane.show{min-height:55vh}.pane.chatp.show{height:calc(100dvh - 260px);min-height:420px}
+.mo{display:flex;margin-bottom:12px}
+.chw{height:calc(100dvh - 250px)}
+.pop{width:min(300px,86vw)}
+}
+.chat{position:relative}
+.cmp{display:block;padding:10px 12px}
+.cb{display:flex;align-items:center;gap:2px;background:var(--sf2);border:1px solid var(--bd);border-radius:26px;padding:3px}
+.cb input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;padding:9px 6px;outline:none}
+.rb{width:42px;height:42px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--tx);flex-shrink:0}
+.rb:hover{background:var(--bd)}.rb.on{background:var(--bad);color:#fff}.rb.sd{background:var(--ac);color:#fff}.rb:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tc .ch{cursor:pointer;border:0}
+.sheet{position:absolute;left:14px;bottom:76px;width:340px;max-height:calc(100% - 90px);overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px -12px rgba(0,0,0,.3);z-index:30;padding:8px 14px 12px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
+.sheet.o{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.scrim,.grab,.ib.hs{display:none}
+.gl{display:block;margin:10px 0 6px;font-weight:600;color:var(--mu)}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf);cursor:pointer;min-height:64px}
+.tl:hover{border-color:var(--ac)}.tl svg{color:var(--ac)}.tl span{font-weight:600;font-size:13px}.tl small{font-size:12px;line-height:1.35}
+.tl em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;padding:1px 7px;border-radius:99px;background:var(--was);color:var(--wa)}
+.lg{font-size:12px;color:var(--mu);margin-top:12px}
+.grab{width:100%;border:0;background:none;padding:6px 0 2px;justify-content:center;cursor:pointer}.grab i{width:38px;height:4px;border-radius:9px;background:var(--bd)}
+@media(max-width:820px){
+.scrim{display:block;position:fixed;inset:0;background:rgba(10,14,20,.4);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:39}.scrim.o{opacity:1;visibility:visible;transition-delay:0s}
+.sheet{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:none;height:36vh;height:36dvh;border-radius:16px 16px 0 0;border-bottom:0;z-index:40;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));opacity:1;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+.sheet.o{transform:none}.sheet.x{height:78vh;height:78dvh}
+.grab{display:flex}.ib.hs{display:grid}
+.tg{grid-template-columns:repeat(3,1fr)}.tl{min-height:76px}.tl small{display:none}.sheet.x .tl small{display:block}
+}
+.pr{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.pr:last-child{border:0}
+.pr.dn b{color:var(--mu);text-decoration:line-through}
+.ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);background:none;display:grid;place-items:center;cursor:pointer;color:#fff;flex-shrink:0;padding:0}.ck:hover:not(:disabled){border-color:var(--ac)}.ck.on{background:var(--ok);border-color:var(--ok)}.ck:disabled{cursor:default;opacity:.6}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{border:1px solid var(--bd);background:var(--sf);border-radius:10px;padding:8px 2px;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:2px}.wd.on{border-color:var(--ac);background:var(--acs)}.wd small{font-size:11px}
+.step{width:28px;height:28px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-weight:700;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.fi,.sheet,.scrim{transition:none}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const html=htm.bind(React.createElement);
+const P={home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",book:"M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13",spark:"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z",target:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",lib:"M4 4h5v16H4zM10 4h5v16h-5zM16.2 5.2l4.6 1.2-4 13.4-4.6-1.2z",chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",bell:"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0",set:"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",plus:"M12 5v14M5 12h14",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3",up:"M12 16V4M7 9l5-5 5 5M4 20h16",file:"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5",send:"M22 2L11 13M22 2l-7 20-4-9-9-4z",check:"M5 12l5 5 9-10",x:"M6 6l12 12M18 6L6 18",flame:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z",clock:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",cards:"M3 8h14v12H3zM7 8V4h14v12h-4",back:"M15 5l-7 7 7 7",cam:"M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",slides:"M3 4h18v12H3zM8 21h8M12 16v5",mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4",cu:"M6 15l6-6 6 6",cd:"M6 9l6 6 6-6",cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"};
+const Ic=({n,s=18})=>html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${P[n]}/></svg>`;
+
+const COL=["#2f5fd0","#0f7c90","#6d4fc2","#1d8a62","#b7791f","#b83b6a"];
+const SUBJ=["Biologia","História","Cálculo","Direito","Química"];
+const NB0=[{id:1,t:"Biologia Celular",s:"Biologia",c:0,f:6,n:14,u:"hoje"},{id:2,t:"Revolução Francesa",s:"História",c:2,f:4,n:9,u:"ontem"},{id:3,t:"Cálculo I: Limites",s:"Cálculo",c:1,f:8,n:21,u:"há 2 dias"},{id:4,t:"Direito Constitucional",s:"Direito",c:4,f:5,n:7,u:"há 4 dias"},{id:5,t:"Química Orgânica",s:"Química",c:3,f:3,n:11,u:"há 1 semana"},{id:6,t:"Genética Mendeliana",s:"Biologia",c:5,f:4,n:6,u:"há 1 semana"}];
+const SRC=[["Cap. 3 Organelas.pdf","PDF","28 págs"],["Aula 05 Respiração celular.pptx","Slides","42 slides"],["Anotações da monitoria.docx","Doc","6 págs"]];
+const NT="A célula eucarionte reúne organelas com funções especializadas.\n\nPontos para a prova:\n- Mitocôndria: respiração celular e produção de ATP\n- Complexo de Golgi: modifica e envia proteínas\n- Ribossomos: síntese proteica\n\nDúvida: por que a glicólise não depende de oxigênio?";
+const CARDS=[["O que é a mitocôndria?","Organela responsável pela respiração celular e pela produção de ATP."],["Qual a função do complexo de Golgi?","Modificar, empacotar e direcionar proteínas e lipídios."],["O que define uma célula procarionte?","Ausência de núcleo delimitado por membrana."],["Onde ocorre a glicólise?","No citoplasma, sem necessidade de oxigênio."],["Para que servem os ribossomos?","Síntese de proteínas a partir do RNA mensageiro."]];
+const QS=[{q:"Qual organela é a principal produtora de ATP?",o:["Ribossomo","Mitocôndria","Lisossomo","Complexo de Golgi"],a:1,e:"A mitocôndria realiza a fosforilação oxidativa, que gera a maior parte do ATP."},{q:"Em que parte da célula ocorre a glicólise?",o:["Núcleo","Citoplasma","Matriz mitocondrial","Retículo endoplasmático"],a:1,e:"A glicólise acontece no citoplasma e não exige oxigênio."},{q:"Qual organela sintetiza proteínas?",o:["Ribossomo","Peroxissomo","Vacúolo","Centríolo"],a:0,e:"Os ribossomos traduzem o RNA mensageiro em proteínas."},{q:"O que caracteriza uma célula procarionte?",o:["Presença de núcleo","Ausência de núcleo delimitado","Presença de mitocôndrias","Parede de celulose"],a:1,e:"Procariontes têm o material genético disperso no citoplasma, sem carioteca."}];
+const MD={Professor:"Explica com clareza, passo a passo.","Socrático":"Guia você com perguntas.",Examinador:"Testa e corrige seu conhecimento.",Resumidor:"Condensa o conteúdo em tópicos."};
+const RP={Professor:q=>`Sobre “${q.slice(0,48)}”: a respiração celular acontece em três etapas. A glicólise ocorre no citoplasma, o ciclo de Krebs na matriz mitocondrial e a cadeia respiratória nas cristas. Cada etapa libera energia que fica armazenada como ATP.`,"Socrático":q=>"Antes de eu responder: onde você acha que a célula obtém energia quando falta oxigênio? Qual etapa ainda funcionaria nessa situação?",Examinador:q=>"Questão 1: cite o local e o produto final da cadeia respiratória. Responda em uma frase e eu corrijo em seguida.",Resumidor:q=>"Resumo:\n• Glicólise: citoplasma, saldo de 2 ATP\n• Ciclo de Krebs: matriz mitocondrial\n• Cadeia respiratória: cristas, cerca de 32 ATP"};
+const REFS=["Cap. 3 Organelas.pdf, p. 12","Aula 05 Respiração celular.pptx, slide 8"];
+const SUG=["Explique a respiração celular","Quais são as diferenças entre procariontes e eucariontes?","Crie uma questão sobre mitocôndrias"];
+const GEN={Resumo:"• Células eucariontes possuem organelas especializadas.\n• A mitocôndria produz ATP pela respiração celular.\n• O complexo de Golgi processa e envia proteínas.",Questões:"1. Qual organela produz a maior parte do ATP?\n2. Onde ocorre a glicólise?\n3. O que distingue procariontes de eucariontes?",Flashcards:"Mitocôndria / produção de ATP\nGolgi / empacotamento de proteínas\nRibossomo / síntese proteica"};
+const LIB=[["Cap. 3 Organelas.pdf","PDF","Biologia","2,4 MB"],["Aula 05 Respiração celular.pptx","Slides","Biologia","8,1 MB"],["Anotações da monitoria.docx","Doc","Biologia","310 KB"],["Causas da Revolução.pdf","PDF","História","1,9 MB"],["Mapa da França em 1789.png","Imagem","História","740 KB"],["Lista de limites.pdf","PDF","Cálculo","1,2 MB"],["Aula 02 Continuidade.pptx","Slides","Cálculo","6,3 MB"],["Constituição, arts. 5 a 17.pdf","PDF","Direito","980 KB"],["Funções orgânicas.docx","Doc","Química","420 KB"]];
+const WK=[["Seg",1.5],["Ter",2.2],["Qua",.8],["Qui",2.6],["Sex",1.9],["Sáb",3.1],["Dom",1.7]];
+const NOTIF=[["Revisão de Ciclo de Krebs agendada para hoje","há 10 min"],["Você alcançou 12 dias seguidos de estudo","há 2 h"],["Novo simulado sugerido: Genética Mendeliana","ontem"]];
+
+const TOOLS=[{id:"cam",g:"Anexar",t:"Tirar foto",i:"cam",d:"Fotografe uma página ou o quadro",f:1},{id:"file",g:"Anexar",t:"Enviar arquivos",i:"up",d:"PDF, slides, imagens e documentos",f:1},{id:"slides",g:"Criar",t:"Criar slides",i:"slides",d:"Monta a estrutura de uma apresentação",h:"Sobre qual tema são os slides?"},{id:"chart",g:"Criar",t:"Criar gráficos",i:"chart",d:"Sugere o gráfico ideal para seus dados",h:"Que dados você quer comparar?"},{id:"Resumo",g:"Estudar",t:"Resumo",i:"file",d:"Resume as fontes marcadas",h:"Foco do resumo (opcional)"},{id:"Questões",g:"Estudar",t:"Questões",i:"target",d:"Cria perguntas de revisão",h:"Tema das questões (opcional)"},{id:"Flashcards",g:"Estudar",t:"Flashcards",i:"cards",d:"Cria cartões de memorização",h:"Tema dos flashcards (opcional)"}];
+const TR={slides:q=>`Estrutura sugerida para “${q}”:\n1. Capa e objetivo\n2. Conceitos principais\n3. Exemplo resolvido\n4. Erros comuns\n5. Resumo e próximos passos`,chart:q=>`Para comparar “${q}”, um gráfico de barras agrupadas funciona melhor. Com a IA conectada, eu monto o gráfico usando os dados das suas fontes.`,Resumo:()=>GEN.Resumo,"Questões":()=>GEN["Questões"],Flashcards:()=>GEN.Flashcards};
+const Pb=({v,c})=>html`<div class="pb"><i style=${{width:v+"%",background:c||"var(--ac)"}}></i></div>`;
+const NbCard=({nb,open})=>html`<button class="cd nbc" onClick=${()=>open(nb.id)}><div class="cv" style=${{background:COL[nb.c]}}><span class="ch">${nb.s}</span></div><b>${nb.t}</b><small>${nb.f} fontes, ${nb.n} notas, ${nb.u}</small></button>`;
+const Modal=({close,children})=>html`<div class="ov" onClick=${close}><div class="cd md" role="dialog" aria-modal="true" onClick=${e=>e.stopPropagation()}>${children}</div></div>`;
+
+function HomeOld({nbs,open,go,name,goal}){
+  const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite",rem=Math.max(0,goal-102),l=nbs[0];
+  return html`<div>
+    <h1>${g}, ${name}</h1>
+    <p class="mu mt2">${rem>0?`Você estudou 1h42 hoje. Faltam ${rem} min para a meta diária.`:"Meta diária concluída. Bom trabalho."}</p>
+    <div class="g g2 mt">
+      <div class="cd"><div class="row sb2"><h2>Continuar estudando</h2><span class="ch">64% concluído</span></div>
+        <div class="cv mt2" style=${{background:COL[l.c],marginTop:14}}><span class="ch">${l.s}</span></div>
+        <b style=${{fontSize:17}}>${l.t}</b><p class="mu">Última parada: respiração celular, fonte “Aula 05”.</p>
+        <div class="mt2"><${Pb} v=${64}/></div>
+        <div class="row mt2"><button class="bt p" onClick=${()=>open(l.id)}>Retomar caderno</button><button class="bt" onClick=${()=>go("prac")}>Praticar</button></div></div>
+      <div class="cd"><h2>Tempo de estudo na semana</h2><p class="mu">13,8 horas, 12% acima da semana passada</p>
+        <div class="bars mt2">${WK.map(([d,v],i)=>html`<div key=${d} class=${i==5?"t":""}><i style=${{height:v/3.5*100+"%"}}></i>${d}</div>`)}</div></div>
+    </div>
+    <div class="g g4 mt">${[["clock","1h 42min","Estudo hoje"],["flame","12 dias","Sequência"],["cards","148","Flashcards revisados"],["target","82%","Média nos simulados"]].map(([i,v,l])=>html`<div class="cd st" key=${l}><span class="ic"><${Ic} n=${i}/></span><div><b>${v}</b><small>${l}</small></div></div>`)}</div>
+    <div class="row sb2 mt"><h2>Cadernos recentes</h2><button class="bt" onClick=${()=>go("nbs")}>Ver todos</button></div>
+    <div class="g g3 mt2">${nbs.slice(0,3).map(n=>html`<${NbCard} key=${n.id} nb=${n} open=${open}/>`)}</div>
+    <h2 class="mt">Atividades recentes</h2>
+    <div class="cd ls mt2">${[["spark","O Tutor explicou a respiração celular","há 20 min"],["target","Simulado de Biologia: 8 de 10 acertos","há 3 h"],["file","Você enviou “Aula 05 Respiração celular.pptx”","ontem"],["cards","42 flashcards revisados em Cálculo","ontem"]].map(([i,t,w])=>html`<div key=${t}><span class="ic"><${Ic} n=${i} s=${16}/></span><span style=${{flex:1}}>${t}</span><small>${w}</small></div>`)}</div>
+  </div>`;
+}
+
+const CAT={Biologia:[["Organelas",40],["Respiração celular",45],["Genética mendeliana",45],["Divisão celular",35]],"História":[["Antecedentes da Revolução",35],["Fase jacobina",40],["Era napoleônica",40]],"Cálculo":[["Limites",45],["Continuidade",35],["Derivadas",50]],Direito:[["Direitos fundamentais",40],["Organização do Estado",40]],"Química":[["Funções orgânicas",40],["Reações de adição",45]]};
+const OFF=[1,3,7];
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addD=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d};
+const dif=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const fmt=(d,o)=>d.toLocaleDateString("pt-BR",o);
+const hm=m=>m>=60?Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""):m+" min";
+function replan(p){const u=p.topics.filter(t=>t.doneDay==null),av=Math.max(1,p.D-1-p.day),per=Math.max(1,Math.ceil(u.length/av));let i=0;return {...p,topics:p.topics.map(t=>t.doneDay!=null?t:{...t,pd:p.day+Math.floor(i++/per)})}}
+function itemsFor(p,d){const nw=[],rv=[];p.topics.forEach(t=>{const dn=t.doneDay!=null;
+  if(dn?t.doneDay==d:(t.pd==d||(d==p.day&&t.pd<d)))nw.push({type:"n",tid:t.id,key:"n"+t.id,s:t.s,t:t.t,min:t.min,done:dn,late:!dn&&t.pd<d});
+  const base=dn?t.doneDay:Math.max(t.pd,p.day);let lt=false;
+  OFF.forEach((o,k)=>{const due=base+o,key=t.id+":"+k,r=p.rev[key];if(due>=p.D)return;
+    const show=r!=null?r==d:(due==d||(d==p.day&&due<d&&!lt));
+    if(show){if(r==null&&due<d)lt=true;rv.push({type:"r",tid:t.id,key,s:t.s,t:t.t,min:15,done:r!=null,late:r==null&&due<d,sub:(k+1)+"ª revisão"})}})});
+  return {rev:rv,nw}}
+const Row=({x,tg,ro})=>html`<div class=${"pr"+(x.done?" dn":"")}><button class=${"ck"+(x.done?" on":"")} disabled=${ro} aria-label=${(x.done?"Desmarcar ":"Concluir ")+x.t} onClick=${()=>tg(x)}>${x.done&&html`<${Ic} n="check" s=${15}/>`}</button><div style=${{flex:1,minWidth:0}}><b>${x.t}</b><small style=${{display:"block"}}>${x.s}${x.sub?", "+x.sub:""}${x.late?", atrasado":""}</small></div><span class="ch">${x.min} min</span></div>`;
+function Today({plan:p,setPlan,goal,go,home}){
+  const {rev,nw}=itemsFor(p,p.day),all=[...rev,...nw],dn=all.filter(x=>x.done),left=all.filter(x=>!x.done).reduce((s,x)=>s+x.min,0),pct=all.length?Math.round(dn.length/all.length*100):0,late=p.topics.filter(t=>t.doneDay==null&&t.pd<p.day).length,nx=itemsFor(p,p.day+1);
+  const tg=x=>setPlan(q=>x.type=="n"?{...q,topics:q.topics.map(t=>t.id==x.tid?{...t,doneDay:x.done?undefined:q.day}:t)}:{...q,rev:{...q.rev,[x.key]:x.done?undefined:q.day}});
+  return html`<div class="cd"><div class="row sb2 wr"><div><h2>Hoje</h2><small>${all.length?dn.length+" de "+all.length+" concluídas, faltam "+hm(left):"Nada programado para hoje"}</small></div>${home&&html`<button class="bt" onClick=${()=>go("plan")}>Ver plano completo</button>`}</div>
+    <div class="mt2"><${Pb} v=${pct} c=${pct==100?"var(--ok)":null}/></div>
+    ${late>0&&html`<div class="ex row sb2 wr"><span>${late} assunto(s) atrasado(s). Reorganize para redistribuir sem acumular.</span><button class="bt" onClick=${()=>setPlan(replan)}>Reorganizar</button></div>`}
+    ${all.length>0&&left==0&&html`<div class="ex" style=${{background:"var(--oks)",color:"var(--ok)"}}>Tudo certo por hoje. Amanhã: ${nx.rev.length} revisões e ${nx.nw.length} assuntos novos.</div>`}
+    ${[["Revisões",rev],["Conteúdo novo",nw]].map(([t,a])=>a.length>0&&html`<div key=${t} class="mt2"><div class="row sb2"><b>${t}</b><small>${hm(a.reduce((s,x)=>s+x.min,0))}</small></div>${a.map(x=>html`<${Row} key=${x.key} x=${x} tg=${tg}/>`)}</div>`)}
+    <small style=${{display:"block",marginTop:10}}>Meta diária: ${goal} min. Assuntos e tempos são dados de exemplo.</small></div>`;
+}
+function Wizard({nbs,goal,done}){
+  const subs=[...new Set(nbs.map(n=>n.s))].filter(s=>CAT[s]),today=iso(new Date());
+  const [st,setSt]=useState(1),[ex,setEx]=useState(iso(addD(today,14))),[sel,setSel]=useState(()=>new Set(CAT.Biologia.map(x=>"Biologia:"+x[0])));
+  const D=dif(today,ex),ok=D>=3,topics=subs.flatMap(s=>CAT[s].filter(x=>sel.has(s+":"+x[0])).map(x=>({s,t:x[0],min:x[1]}))),per=Math.max(1,Math.ceil(topics.length/Math.max(1,D-2)));
+  const tog=k=>setSel(o=>{const n=new Set(o);n.has(k)?n.delete(k):n.add(k);return n});
+  const create=()=>done({exam:ex,start:today,D,day:0,rev:{},topics:topics.map((t,i)=>({...t,id:"t"+i,pd:Math.floor(i/per)}))});
+  return html`<div style=${{maxWidth:640,margin:"0 auto"}}><h1>Monte seu plano de estudos</h1><p class="mu mt2">Passo ${st} de 3. Leva menos de um minuto.</p><div class="mt2"><${Pb} v=${st*33.4}/></div>
+    <div class="cd mt">${st==1&&html`<h2>Quando é a sua prova?</h2><p class="mu mt2">O StudySpace distribui os assuntos pelos dias até essa data.</p><input class="in mt2" type="date" value=${ex} min=${iso(addD(today,3))} onChange=${e=>e.target.value&&setEx(e.target.value)} style=${{maxWidth:200}}/><p class=${ok?"mu mt2":"mt2"} style=${{color:ok?"":"var(--bad)"}}>${ok?"Faltam "+D+" dias.":"Escolha uma data com pelo menos 3 dias de antecedência."}</p>`}
+      ${st==2&&html`<h2>O que você precisa estudar?</h2><p class="mu mt2">Matérias dos seus cadernos. Marque os assuntos da prova.</p>${subs.map(s=>html`<div key=${s} class="mt2"><b>${s}</b> <small>${nbs.filter(n=>n.s==s).reduce((a,n)=>a+n.f,0)} fontes nos cadernos</small><div class="row wr mt2">${CAT[s].map(x=>html`<button key=${x[0]} class=${"ch"+(sel.has(s+":"+x[0])?" on":"")} onClick=${()=>tog(s+":"+x[0])}>${x[0]}, ${x[1]} min</button>`)}</div></div>`)}`}
+      ${st==3&&html`<h2>Tudo pronto</h2><p class="mu mt2">${topics.length} assuntos em ${D} dias, cerca de ${per} novo(s) por dia. Cada assunto volta para revisão 1, 3 e 7 dias depois de concluído.</p><p class="mt2">Sua meta diária é de <b>${goal} min</b>. Você pode mudar nas Configurações.</p>`}
+      <div class="row sb2 mt"><button class="bt" disabled=${st==1} onClick=${()=>setSt(st-1)}>Voltar</button>${st<3?html`<button class="bt p" disabled=${(st==1&&!ok)||(st==2&&topics.length==0)} onClick=${()=>setSt(st+1)}>Continuar</button>`:html`<button class="bt p" onClick=${create}>Criar plano</button>`}</div></div></div>`;
+}
+function Plano({nbs,go,goal,plan:p,setPlan}){
+  const [sel,setSel]=useState(1);
+  if(!p)return html`<${Wizard} nbs=${nbs} goal=${goal} done=${setPlan}/>`;
+  const left=p.D-p.day,sd=Math.max(sel,p.day),days=Array.from({length:7},(_,i)=>p.day+i).filter(d=>d<=p.D),ex=addD(p.start,p.D),it=itemsFor(p,sd),chg=v=>{if(v&&dif(p.start,v)>p.day+1)setPlan(replan({...p,exam:v,D:dif(p.start,v)}))};
+  return html`<div><div class="row sb2 wr"><h1>Plano de estudos</h1><span class="ch wa">Assuntos de exemplo</span></div>
+    <div class="cd mt"><div class="row sb2 wr"><div><small>Prova em ${fmt(ex,{weekday:"long",day:"numeric",month:"long"})}</small><div style=${{fontSize:34,fontWeight:700,letterSpacing:"-.03em",lineHeight:1.15}}>${left>0?left+(left==1?" dia":" dias"):"Hoje é a prova"}</div></div><div style=${{width:"min(220px,100%)"}}><small>${Math.round(p.day/p.D*100)}% do caminho</small><${Pb} v=${p.day/p.D*100}/></div></div></div>
+    <div class="mt"><${Today} plan=${p} setPlan=${setPlan} goal=${goal} go=${go}/></div>
+    <h2 class="mt">Próximos dias</h2><div class="wk mt2">${days.map(d=>{const n=d==p.D?0:(x=>x.rev.length+x.nw.length)(itemsFor(p,d)),dt=addD(p.start,d);return html`<button key=${d} class=${"wd"+(d==sd?" on":"")} onClick=${()=>setSel(d)}><small>${fmt(dt,{weekday:"short"})}</small><b>${dt.getDate()}</b><small>${d==p.D?"Prova":n+" ativ."}</small></button>`})}</div>
+    <div class="cd mt2"><b>${sd==p.D?"Dia da prova":fmt(addD(p.start,sd),{weekday:"long",day:"numeric",month:"long"})}</b>${sd!=p.D&&it.rev.length+it.nw.length==0&&html`<p class="mu">Nada programado.</p>`}${[...it.rev,...it.nw].map(x=>html`<${Row} key=${x.key} x=${x} ro=${true} tg=${()=>0}/>`)}</div>
+    <div class="cd mt"><h2>Ajustar plano</h2><p class="mu">As revisões entram 1, 3 e 7 dias depois de você concluir cada assunto. O que atrasa é redistribuído, sem acumular.</p>
+      <div class="row wr mt2"><label>Data da prova<input class="in" type="date" value=${p.exam} min=${iso(addD(p.start,p.day+2))} onChange=${e=>chg(e.target.value)} style=${{width:170,marginTop:4}}/></label></div>
+      <div class="row wr mt2"><button class="bt" onClick=${()=>setPlan(replan)}>Reorganizar pendências</button><button class="bt" disabled=${p.day>=p.D-1} onClick=${()=>setPlan(q=>({...q,day:q.day+1}))}>Avançar um dia (demonstração)</button><button class="bt" onClick=${()=>setPlan(null)}>Refazer plano</button></div></div></div>`;
+}
+function Home({nbs,open,go,name,goal,plan,setPlan}){
+  const h=new Date().getHours(),g=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+  return html`<div style=${{maxWidth:760,margin:"0 auto"}}><h1>${g}, ${name}</h1>
+    ${plan?html`<p class="mu mt2">Veja o que revisar e o que aprender hoje.</p><div class="mt"><${Today} plan=${plan} setPlan=${setPlan} goal=${goal} go=${go} home=${true}/></div>`:html`<p class="mu mt2">Vamos organizar seus estudos em três passos.</p>
+      <div class="cd ls mt">${[["1","Reúna seus materiais","Crie um caderno e envie PDFs, slides ou anotações.","Abrir cadernos","nbs",0],["2","Monte seu plano até a prova","Informe a data e escolha os assuntos. O StudySpace distribui o estudo e agenda as revisões.","Criar plano","plan",1],["3","Estude um pouco por dia","Cada dia traz assuntos novos e revisões do que você já viu.",null]].map(([n,t,d,b,k,p])=>html`<div key=${n}><span class="step">${n}</span><div style=${{flex:1}}><b>${t}</b><p class="mu">${d}</p></div>${b&&html`<button class=${"bt"+(p?" p":"")} onClick=${()=>go(k)}>${b}</button>`}</div>`)}</div>`}
+    <div class="row sb2 mt"><h2>Seus cadernos</h2><span class="ch wa">Cadernos de exemplo</span></div>
+    <div class="g g3 mt2">${nbs.slice(0,3).map(n=>html`<${NbCard} key=${n.id} nb=${n} open=${open}/>`)}</div>
+    <div class="row wr mt"><small>Explorar:</small>${[["tutor","Tutor IA"],["prac","Praticar"],["lib","Biblioteca"],["prog","Meu progresso"]].map(([k,l])=>html`<button key=${k} class="bt" onClick=${()=>go(k)}>${l}</button>`)}</div></div>`;
+}
+function Nbs({nbs,open,add}){
+  const [q,setQ]=useState(""),[f,setF]=useState("Todas"),[gp,setGp]=useState(true);
+  const L=nbs.filter(n=>(f=="Todas"||n.s==f)&&n.t.toLowerCase().includes(q.toLowerCase()));
+  const secs=gp?[...new Set(L.map(n=>n.s))]:[null];
+  return html`<div>
+    <div class="row sb2 wr"><div><h1>Meus cadernos</h1><p class="mu mt2">${nbs.length} cadernos em ${new Set(nbs.map(n=>n.s)).size} matérias <span class="ch wa">Cadernos de exemplo</span></p></div><button class="bt p" onClick=${add}><${Ic} n="plus" s=${16}/> Novo caderno</button></div>
+    <div class="row wr mt"><div class="sr"><${Ic} n="search" s=${16}/><input class="in" placeholder="Pesquisar cadernos" value=${q} onInput=${e=>setQ(e.target.value)}/></div>
+      <button class=${"ch"+(gp?" on":"")} style=${{cursor:"pointer",border:0}} onClick=${()=>setGp(!gp)}>Agrupar por matéria</button></div>
+    <div class="row wr mt2">${["Todas",...SUBJ].map(s=>html`<button key=${s} class=${"ch"+(f==s?" on":"")} onClick=${()=>setF(s)}>${s}</button>`)}</div>
+    ${L.length==0&&html`<div class="cd mt" style=${{textAlign:"center"}}><b>Nenhum caderno encontrado</b><p class="mu">Ajuste a pesquisa ou crie um novo caderno.</p></div>`}
+    ${secs.map(s=>html`<div key=${s||"all"}>${s&&html`<h2 class="mt">${s}</h2>`}<div class="g g3 mt2">${L.filter(n=>!s||n.s==s).map(n=>html`<${NbCard} key=${n.id} nb=${n} open=${open}/>`)}</div></div>`)}
+  </div>`;
+}
+
+function Chat(){
+  const [mode,setMode]=useState("Professor"),[v,setV]=useState(""),[b,setB]=useState(false),[tool,setTool]=useState(null),[att,setAtt]=useState([]),[sheet,setSheet]=useState(false),[full,setFull]=useState(false),[rec,setRec]=useState(null),[note,setNote]=useState(""),fr=useRef(),cr=useRef(),ip=useRef(),end=useRef();
+  const [m,setM]=useState([{r:"a",t:"Olá! Digite sua dúvida na caixa abaixo ou toque em uma sugestão. Eu mostro de qual fonte tirei cada resposta.",refs:[]}]);
+  useEffect(()=>{end.current&&end.current.scrollIntoView({block:"nearest"})},[m,b]);
+  const T=TOOLS.find(x=>x.id==tool);
+  useEffect(()=>{const k=e=>e.key=="Escape"&&setSheet(false);window.addEventListener("keydown",k);return()=>window.removeEventListener("keydown",k)},[]);
+  const closeS=()=>{setSheet(false);setFull(false)};
+  const pick=t=>{if(t.id=="file"){fr.current.click();return}if(t.id=="cam"){cr.current.click();return}setTool(t.id);closeS();ip.current&&ip.current.focus()};
+  const addF=e=>{const n=[...e.target.files].map(f=>f.name);e.target.value="";if(n.length){setAtt(a=>[...a,...n]);closeS()}};
+  const mic=()=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(rec){rec.stop();return}if(!R){setNote("Este navegador não oferece ditado por voz.");return}const r=new R();r.lang="pt-BR";r.onresult=e=>setV(x=>(x+" "+e.results[0][0].transcript).trim());r.onend=()=>setRec(null);r.onerror=()=>{setRec(null);setNote("Não foi possível usar o microfone. Verifique a permissão do navegador.")};setRec(r);setNote("");r.start()};
+  const send=q=>{q=(typeof q=="string"?q:v).trim();if(b||(!q&&!T&&!att.length))return;const q2=q||"as fontes selecionadas",a=att,tl=T;setV("");setM(x=>[...x,{r:"u",t:q||(tl?tl.t:"Anexos enviados"),att:a}]);setAtt([]);setTool(null);setB(true);setTimeout(()=>{setM(x=>[...x,{r:"a",t:tl&&TR[tl.id]?TR[tl.id](q2):RP[mode](q2),refs:a.length?a:REFS,demo:!!tl}]);setB(false)},900)};
+  return html`<div class="chat">
+    <div class="chh"><b>Tutor IA</b><small style=${{display:"block",marginBottom:8}}>Respostas simuladas nesta versão. Escolha como o tutor responde:</small><div class="seg">${Object.keys(MD).map(k=>html`<button key=${k} class=${mode==k?"on":""} onClick=${()=>setMode(k)}>${k}</button>`)}</div><small style=${{display:"block",marginTop:6}}>${MD[mode]}</small></div>
+    <div class="msgs">${m.map((x,i)=>html`<div key=${i} class=${"m "+x.r}>${x.r=="u"?x.t:html`<p>${x.t}</p>`}${x.att&&x.att.length>0&&html`<div class="refs">${x.att.map(r=>html`<span class="ch" key=${r}><${Ic} n="file" s=${13}/>${r}</span>`)}</div>`}${x.demo&&html`<div class="refs"><span class="ch wa">Demonstrativo</span></div>`}${x.refs&&x.refs.length>0&&html`<div class="refs">${x.refs.map(r=>html`<span class="ch" key=${r}><${Ic} n="file" s=${13}/>${r}</span>`)}</div>`}</div>`)}
+      ${b&&html`<div class="m a"><p class="mu">Consultando as fontes...</p></div>`}<div ref=${end}></div></div>
+    ${m.length<3&&html`<div class="sug">${SUG.map(s=>html`<button key=${s} class="ch on" onClick=${()=>send(s)}>${s}</button>`)}</div>`}
+    <div class="cmp">
+      ${(T||att.length>0)&&html`<div class="tc">${T&&html`<button class="ch on" onClick=${()=>setTool(null)}>${T.t}<${Ic} n="x" s=${12}/></button>`}${T&&!T.f&&html`<span class="ch wa">Demo</span>`}${att.map((a,i)=>html`<button key=${a+i} class="ch" onClick=${()=>setAtt(x=>x.filter((_,j)=>j!=i))}><${Ic} n="file" s=${12}/>${a}<${Ic} n="x" s=${12}/></button>`)}</div>`}
+      ${note&&html`<small style=${{display:"block",marginBottom:6}}>${note}</small>`}
+      <div class="cb"><button class="rb" aria-label="Abrir ferramentas" aria-expanded=${sheet} onClick=${()=>setSheet(!sheet)}><${Ic} n="plus" s=${20}/></button>
+        <input ref=${ip} enterkeyhint="send" placeholder=${T&&T.h?T.h:"Digite sua dúvida aqui"} value=${v} onInput=${e=>setV(e.target.value)} onKeyDown=${e=>e.key=="Enter"&&send()}/>
+        <button class=${"rb"+(rec?" on":"")} aria-label=${rec?"Parar ditado":"Ditar por voz"} onClick=${mic}><${Ic} n="mic" s=${19}/></button>
+        <button class="rb sd" aria-label="Enviar" onClick=${()=>send()}><${Ic} n="send" s=${17}/></button></div>
+      <input type="file" multiple hidden ref=${fr} onChange=${addF}/><input type="file" accept="image/*" capture="environment" hidden ref=${cr} onChange=${addF}/>
+    </div>
+    <div class=${"scrim"+(sheet?" o":"")} onClick=${closeS}></div>
+    <div class=${"sheet"+(sheet?" o":"")+(full?" x":"")} role="dialog" aria-label="Ferramentas" aria-hidden=${!sheet}>
+      <button class="grab" aria-label=${full?"Recolher painel":"Expandir painel"} onClick=${()=>setFull(!full)}><i></i></button>
+      <div class="row sb2"><b>Ferramentas</b><div class="row"><button class="ib hs" aria-label=${full?"Recolher painel":"Expandir painel"} onClick=${()=>setFull(!full)}><${Ic} n=${full?"cd":"cu"} s=${17}/></button><button class="ib" aria-label="Fechar" onClick=${closeS}><${Ic} n="x" s=${17}/></button></div></div>
+      ${["Anexar","Criar","Estudar"].map(g=>html`<div key=${g}><small class="gl">${g}</small><div class="tg">${TOOLS.filter(t=>t.g==g).map(t=>html`<button key=${t.id} class="tl" title=${t.d} onClick=${()=>pick(t)}><${Ic} n=${t.i} s=${20}/><span>${t.t}</span><small>${t.d}</small>${!t.f&&html`<em>Demo</em>`}</button>`)}</div></div>`)}
+      <p class="lg">Foto e arquivos são anexados de verdade, mas o tutor ainda não lê o conteúdo. Ferramentas marcadas com Demo mostram o fluxo com respostas simuladas.</p>
+    </div>
+  </div>`;
+}
+
+function NB({nb,back}){
+  const [tab,setTab]=useState("n"),[src,setSrc]=useState(SRC.map(s=>({s,on:true}))),[txt,setTxt]=useState(NT),[title,setTitle]=useState(nb.t),[gen,setGen]=useState([]),[bz,setBz]=useState(null),[hint,setHint]=useState(true),[ok,setOk]=useState(false);const save=t=>{setTxt(x=>x+"\n\n"+t);setOk(true);setTimeout(()=>setOk(false),3500)};
+  const mk=k=>{setBz(k);setTimeout(()=>{setGen(g=>[{k,t:GEN[k],id:Date.now()},...g]);setBz(null)},800)};
+  const up=e=>{const f=e.target.files[0];f&&setSrc(x=>[...x,{s:[f.name,f.name.split(".").pop().toUpperCase().slice(0,5),Math.max(1,Math.round(f.size/1024))+" KB"],on:true}])};
+  const on=src.filter(s=>s.on).length;
+  return html`<div>
+    <div class="row mt2"><button class="bt" onClick=${back}><${Ic} n="back" s=${16}/> Cadernos</button><span class="ch">${nb.s}</span></div>
+    <div class="seg mo mt2">${[["s","Fontes"],["n","Anotações"],["t","Tutor IA"]].map(([k,l])=>html`<button key=${k} class=${tab==k?"on":""} onClick=${()=>setTab(k)}>${l}</button>`)}</div>
+    <div class="nb mt2">
+      <div class=${"cd pane"+(tab=="s"?" show":"")}><div class="row sb2"><h2>Fontes</h2><small>${on} de ${src.length} ativas</small></div><small style=${{display:"block",marginTop:4}}>Seus materiais de estudo. O tutor só usa os marcados.</small>
+        <label class="bt p mt2" style=${{width:"100%",justifyContent:"center",marginBottom:12}}><${Ic} n="up" s=${16}/> Enviar arquivo<input type="file" hidden onChange=${up}/></label>
+        ${src.map((x,i)=>html`<div class="src" key=${i}><input type="checkbox" checked=${x.on} onChange=${()=>setSrc(s=>s.map((y,j)=>j==i?{...y,on:!y.on}:y))} aria-label=${"Usar "+x.s[0]}/><span title=${x.s[0]}>${x.s[0]}</span><small>${x.s[2]}</small></div>`)}</div>
+      <div class=${"cd pane"+(tab=="n"?" show":"")}>
+        <input class="tt" value=${title} onInput=${e=>setTitle(e.target.value)} aria-label="Título do caderno"/>${hint&&html`<div class="ex" style=${{display:"flex",gap:10,alignItems:"flex-start"}}><span style=${{flex:1}}><b>Como usar:</b> 1) Envie seus materiais na coluna Fontes. 2) Peça um resumo, questões ou flashcards. 3) Tire dúvidas com o Tutor IA, na coluna da direita.</span><button class="bt" onClick=${()=>setHint(false)}>Entendi</button></div>`}
+        <p class="mu mt2"><b>Criar com IA:</b> o tutor lê as fontes marcadas e monta o material para você.</p><div class="row wr mt2"><button class="bt" disabled=${!!bz} onClick=${()=>mk("Resumo")}><${Ic} n="file" s=${15}/> Gerar resumo</button><button class="bt" disabled=${!!bz} onClick=${()=>mk("Questões")}><${Ic} n="target" s=${15}/> Gerar questões</button><button class="bt" disabled=${!!bz} onClick=${()=>mk("Flashcards")}><${Ic} n="cards" s=${15}/> Gerar flashcards</button></div>
+        ${bz&&html`<p class="mu mt2">Gerando ${bz.toLowerCase()} a partir de ${on} fontes...</p>`}
+        ${gen.map(g=>html`<div class="cd mt2" key=${g.id} style=${{background:"var(--acs)",boxShadow:"none"}}><div class="row sb2"><span class="ch ok">${g.k}</span><button class="bt" onClick=${()=>save(g.k+":\n"+g.t)}>Salvar nas minhas anotações</button></div><p style=${{whiteSpace:"pre-line",marginTop:8}}>${g.t}</p></div>`)}
+        <h2 class="mt">Minhas anotações</h2>${ok&&html`<div class="ex" style=${{background:"var(--oks)",color:"var(--ok)"}}>Salvo! O conteúdo foi para o final das suas anotações, logo abaixo.</div>`}<textarea class="nt mt2" style=${{minHeight:300,border:"1px solid var(--bd)",borderRadius:8,padding:12}} value=${txt} onInput=${e=>setTxt(e.target.value)} aria-label="Anotações"></textarea></div>
+      <div class=${"cd pane chatp"+(tab=="t"?" show":"")}><${Chat}/></div>
+    </div>
+  </div>`;
+}
+
+function Flash(){
+  const [i,setI]=useState(0),[f,setF]=useState(false),[k,setK]=useState({});
+  const nx=v=>{setK(o=>({...o,[i]:v}));setF(false);setI(x=>Math.min(x+1,CARDS.length))};
+  const sa=Object.values(k).filter(x=>x).length;
+  if(i>=CARDS.length)return html`<div class="cd" style=${{textAlign:"center",maxWidth:560,margin:"0 auto"}}><h2>Sessão concluída</h2><p class="mu mt2">Você já sabia ${sa} de ${CARDS.length} cartões. Os outros voltam para revisão amanhã.</p><button class="bt p mt2" onClick=${()=>{setI(0);setK({})}}>Recomeçar</button></div>`;
+  return html`<div><div class="row sb2" style=${{maxWidth:560,margin:"0 auto 12px"}}><small>Cartão ${i+1} de ${CARDS.length}</small><small>${sa} dominados</small></div>
+    <div class="fc" onClick=${()=>setF(!f)} role="button" tabindex="0" onKeyDown=${e=>(e.key==" "||e.key=="Enter")&&setF(!f)}><div class=${"fi"+(f?" f":"")}><div class="fs"><small>Pergunta</small>${CARDS[i][0]}<small>Clique para virar</small></div><div class="fs b"><small>Resposta</small>${CARDS[i][1]}</div></div></div>
+    <div class="row" style=${{justifyContent:"center",marginTop:18}}><button class="bt" onClick=${()=>nx(false)}>Revisar depois</button><button class="bt p" onClick=${()=>nx(true)}><${Ic} n="check" s=${16}/> Já sei</button></div></div>`;
+}
+
+function Quiz(){
+  const [sel,setSel]=useState({}),[done,setDone]=useState(false);
+  const sc=QS.filter((q,i)=>sel[i]==q.a).length;
+  return html`<div style=${{maxWidth:680,margin:"0 auto"}}>
+    <div class="row sb2"><h2>Simulado de Biologia Celular</h2>${done?html`<span class=${"ch "+(sc>=3?"ok":"wa")}>${sc} de ${QS.length} acertos</span>`:html`<small>${Object.keys(sel).length} de ${QS.length} respondidas</small>`}</div>
+    ${QS.map((q,i)=>html`<div class="cd mt2" key=${i}><b>${i+1}. ${q.q}</b>
+      ${q.o.map((o,j)=>html`<button key=${j} class=${"op"+(done?(j==q.a?" ok":sel[i]==j?" bad":""):sel[i]==j?" s":"")} onClick=${()=>!done&&setSel(s=>({...s,[i]:j}))}>${o}</button>`)}
+      ${done&&html`<div class="ex"><b>${sel[i]==q.a?"Correto. ":sel[i]==null?"Sem resposta. ":"Incorreto. "}</b>${q.e}</div>`}</div>`)}
+    <div class="row mt2">${done?html`<button class="bt p" onClick=${()=>{setSel({});setDone(false)}}>Refazer simulado</button>`:html`<button class="bt p" onClick=${()=>setDone(true)}>Corrigir simulado</button>`}</div></div>`;
+}
+
+function Prac(){
+  const [t,setT]=useState("fc");
+  return html`<div><h1>Praticar</h1><p class="mu mt2">Revise com flashcards ou teste o que aprendeu em um simulado.</p>
+    <div class="seg mt" style=${{maxWidth:320}}><button class=${t=="fc"?"on":""} onClick=${()=>setT("fc")}>Flashcards</button><button class=${t=="q"?"on":""} onClick=${()=>setT("q")}>Simulado</button></div>
+    <div class="mt">${t=="fc"?html`<${Flash}/>`:html`<${Quiz}/>`}</div></div>`;
+}
+
+function Lib({nbs,open}){
+  const [q,setQ]=useState(""),[f,setF]=useState("Todos");
+  const L=LIB.filter(x=>(f=="Todos"||x[1]==f)&&(x[0]+x[2]).toLowerCase().includes(q.toLowerCase()));
+  return html`<div><h1>Biblioteca</h1><p class="mu mt2">Todos os arquivos enviados, em um só lugar.</p>
+    <div class="row wr mt"><div class="sr"><${Ic} n="search" s=${16}/><input class="in" placeholder="Pesquisar por arquivo ou matéria" value=${q} onInput=${e=>setQ(e.target.value)}/></div></div>
+    <div class="row wr mt2">${["Todos","PDF","Slides","Doc","Imagem"].map(s=>html`<button key=${s} class=${"ch"+(f==s?" on":"")} onClick=${()=>setF(s)}>${s}</button>`)}</div>
+    <div class="cd ls mt">${L.length==0&&html`<p class="mu">Nenhum arquivo corresponde à pesquisa.</p>`}${L.map(x=>html`<div key=${x[0]}><span class="ic"><${Ic} n="file" s=${16}/></span><div style=${{flex:1,minWidth:0}}><b style=${{display:"block",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>${x[0]}</b><small>${x[1]}, ${x[2]}, ${x[3]}</small></div><button class="bt" onClick=${()=>{const n=nbs.find(y=>y.s==x[2]);n&&open(n.id)}}>Abrir caderno</button></div>`)}</div></div>`;
+}
+
+function Prog({go}){
+  const pts=[62,68,66,74,79,85],pa=pts.map((p,i)=>`${10+i*56},${(100-p)*3+8}`);
+  return html`<div><h1>Meu progresso</h1><p class="mu mt2">Exemplo de como sua evolução vai aparecer. <span class="ch wa">Dados de exemplo</span></p>
+    <div class="g g2 mt">
+      <div class="cd"><h2>Desempenho nos simulados</h2><small>Média de acertos por semana, hoje em 85%</small>
+        <svg viewBox="0 0 300 130" width="100%" style=${{marginTop:10}} role="img" aria-label="Linha de desempenho crescente de 62% a 85%"><polyline points=${pa.join(" ")} fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>${pa.map(p=>html`<circle key=${p} cx=${p.split(",")[0]} cy=${p.split(",")[1]} r="4" fill="var(--sf)" stroke="var(--ac)" stroke-width="2"/>`)}</svg>
+        <div class="row sb2"><small>Sem 1</small><small>Sem 6</small></div></div>
+      <div class="cd"><h2>Metas da semana</h2>${[["Estudar 14 h",72,"10 de 14 h"],["Revisar 200 flashcards",74,"148 de 200"],["Concluir 3 simulados",67,"2 de 3"]].map(([t,v,s])=>html`<div key=${t} class="mt2"><div class="row sb2"><span>${t}</span><small>${s}</small></div><div style=${{marginTop:6}}><${Pb} v=${v}/></div></div>`)}</div>
+    </div>
+    <div class="g g2 mt">
+      <div class="cd"><div class="row sb2"><h2>Assuntos dominados</h2><span class="ch ok">4</span></div>${[["Organelas",92],["Leis de Mendel",88],["Limites laterais",81],["Revolução Francesa",76]].map(([t,v])=>html`<div key=${t} class="mt2"><div class="row sb2"><span>${t}</span><small>${v}%</small></div><div style=${{marginTop:6}}><${Pb} v=${v} c="var(--ok)"/></div></div>`)}</div>
+      <div class="cd"><div class="row sb2"><h2>Precisam de revisão</h2><span class="ch wa">3</span></div>${[["Ciclo de Krebs",42],["Direitos fundamentais",51],["Reações de adição",38]].map(([t,v])=>html`<div key=${t} class="mt2"><div class="row sb2"><span>${t}</span><button class="bt" style=${{padding:"3px 10px"}} onClick=${()=>go("prac")}>Praticar</button></div><div class="row" style=${{marginTop:6}}><div style=${{flex:1}}><${Pb} v=${v} c="var(--wa)"/></div><small>${v}%</small></div></div>`)}</div>
+    </div>
+    <h2 class="mt">Histórico de estudos</h2>
+    <div class="cd ls mt2">${[["Hoje","Biologia Celular, leitura e anotações","1h 05"],["Hoje","Flashcards de Cálculo I","37 min"],["Ontem","Simulado de Biologia, 8 de 10","42 min"],["Sexta","Revolução Francesa, resumo gerado","55 min"]].map(([d,t,m])=>html`<div key=${d+t}><small style=${{width:52}}>${d}</small><span style=${{flex:1}}>${t}</span><span class="ch">${m}</span></div>`)}</div></div>`;
+}
+
+function App(){
+  const [pg,setPg]=useState("home"),[nbs,setNbs]=useState(NB0),[oid,setOid]=useState(null),[name,setName]=useState("Marina"),[goal,setGoal]=useState(120),[theme,setTheme]=useState("sys"),[md,setMd]=useState(null),[pop,setPop]=useState(false),[nf,setNf]=useState(NOTIF),[tn,setTn]=useState(""),[plan,setPlan]=useState(null);
+  useEffect(()=>{const r=document.documentElement;theme=="sys"?r.removeAttribute("data-theme"):r.setAttribute("data-theme",theme)},[theme]);
+  const go=p=>{setPg(p);setOid(null);setPop(false)},open=id=>{setPg("nbs");setOid(id);setPop(false)},cur=nbs.find(n=>n.id==oid);
+  const NAV=[["home","Início","home"],["plan","Plano","cal"],["nbs","Meus cadernos","book"],["tutor","Tutor IA","spark"],["prac","Praticar","target"],["lib","Biblioteca","lib"],["prog","Meu progresso","chart"]];
+  const create=()=>{const n={id:Date.now(),t:tn.trim()||"Caderno sem título",s:md.s,c:nbs.length%6,f:2,n:3,u:"agora"};setNbs(x=>[n,...x]);setMd(null);setTn("");open(n.id)};
+  const body=pg=="home"?html`<${Home} nbs=${nbs} open=${open} go=${go} name=${name} goal=${goal} plan=${plan} setPlan=${setPlan}/>`:pg=="plan"?html`<${Plano} nbs=${nbs} go=${go} goal=${goal} plan=${plan} setPlan=${setPlan}/>`:pg=="nbs"?(cur?html`<${NB} key=${cur.id} nb=${cur} back=${()=>setOid(null)}/>`:html`<${Nbs} nbs=${nbs} open=${open} add=${()=>setMd({k:"new",s:SUBJ[0]})}/>`):pg=="tutor"?html`<div><h1>Tutor IA</h1><p class="mu mt2">Converse com o tutor sobre qualquer material do seu caderno.</p><div class="cd chw mt"><${Chat}/></div></div>`:pg=="prac"?html`<${Prac}/>`:pg=="lib"?html`<${Lib} nbs=${nbs} open=${open}/>`:html`<${Prog} go=${go}/>`;
+  return html`<div class="app">
+    <nav class="sb" aria-label="Principal"><div class="logo"><i><${Ic} n="book" s=${16}/></i>StudySpace</div>
+      ${NAV.map(([k,l,i])=>html`<button key=${k} class=${"nv"+(pg==k?" on":"")} onClick=${()=>go(k)}><${Ic} n=${i} s=${19}/>${l}</button>`)}
+      <div class="sp"></div><button class="pf" onClick=${()=>setMd({k:"set"})}><span class="av">${name[0]||"?"}</span><span><b style=${{display:"block"}}>${name}</b><small>Plano Estudante</small></span></button></nav>
+    <div class="main"><div class="top"><span class="mu">${pg=="nbs"&&cur?"Caderno aberto":""}</span>
+      <div class="tr"><button class="ib" aria-label="Notificações" onClick=${()=>setPop(!pop)}><${Ic} n="bell" s=${17}/>${nf.length>0&&html`<span class="dot"></span>`}</button>
+        <button class="ib" aria-label="Configurações" onClick=${()=>setMd({k:"set"})}><${Ic} n="set" s=${17}/></button>
+        ${pop&&html`<div class="cd pop"><div class="row sb2"><b>Notificações</b><button class="bt" style=${{padding:"2px 8px"}} onClick=${()=>setNf([])}>Limpar</button></div>${nf.length==0?html`<div class="mu">Tudo em dia. Nada novo por aqui.</div>`:nf.map(([t,w])=>html`<div key=${t}>${t}<br/><small>${w}</small></div>`)}</div>`}</div></div>
+      <div class="pg">${body}</div></div>
+    ${md&&md.k=="new"&&html`<${Modal} close=${()=>setMd(null)}><h2>Novo caderno</h2><input class="in" placeholder="Nome do caderno" value=${tn} onInput=${e=>setTn(e.target.value)} autofocus/><div class="row wr">${SUBJ.map(s=>html`<button key=${s} class=${"ch"+(md.s==s?" on":"")} onClick=${()=>setMd({...md,s})}>${s}</button>`)}</div><div class="row" style=${{justifyContent:"flex-end"}}><button class="bt" onClick=${()=>setMd(null)}>Cancelar</button><button class="bt p" onClick=${create}>Criar caderno</button></div><//>`}
+    ${md&&md.k=="set"&&html`<${Modal} close=${()=>setMd(null)}><h2>Configurações</h2><label>Seu nome<input class="in" style=${{marginTop:6}} value=${name} onInput=${e=>setName(e.target.value)}/></label>
+      <div>Tema<div class="seg" style=${{marginTop:6}}>${[["sys","Sistema"],["light","Claro"],["dark","Escuro"]].map(([k,l])=>html`<button key=${k} class=${theme==k?"on":""} onClick=${()=>setTheme(k)}>${l}</button>`)}</div></div>
+      <label>Meta diária: ${goal} min<input type="range" min="30" max="240" step="15" value=${goal} style=${{width:"100%",accentColor:"var(--ac)"}} onInput=${e=>setGoal(+e.target.value)}/></label>
+      <div class="row" style=${{justifyContent:"flex-end"}}><button class="bt p" onClick=${()=>setMd(null)}>Concluir</button></div><//>`}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
